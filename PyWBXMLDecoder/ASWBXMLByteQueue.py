@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 '''
-@author: David Shaw, shawd@vmware.com
+@author: David Shaw (https://github.com/davidpshaw)
 
 Inspired by EAS Inspector for Fiddler
 https://easinspectorforfiddler.codeplex.com
@@ -30,6 +30,8 @@ THE SOFTWARE.
 from queue import Queue
 import logging
 
+from .InvalidDataException import InvalidDataException
+
 class ASWBXMLByteQueue(Queue):
 
     def __init__(self, wbxmlBytes):
@@ -50,9 +52,13 @@ class ASWBXMLByteQueue(Queue):
     Created to debug the dequeueing of bytes
     """
     def dequeueAndLog(self):
-        singleByte = self.get()
+        # Queue.get() blocks forever on an empty queue, so truncated
+        # input would hang the decoder. Fail fast instead.
+        if (self.qsize() == 0):
+            raise InvalidDataException("Unexpected end of WBXML data after {0} bytes".format(self.bytesDequeued))
+        singleByte = self.get_nowait()
         self.bytesDequeued += 1
-        logging.debug("Dequeued byte 0x{0:X} ({1} total)".format(singleByte, self.bytesDequeued))
+        logging.debug("Dequeued byte 0x%X (%d total)", singleByte, self.bytesDequeued)
         return singleByte
 
     """
@@ -68,10 +74,7 @@ class ASWBXMLByteQueue(Queue):
 
         while True:
             iReturn <<= 7
-            if (self.qsize() == 0):
-                break
-            else:
-                singleByte = self.dequeueAndLog()
+            singleByte = self.dequeueAndLog()
             iReturn += int(singleByte & 0x7F)
             if not self.checkContinuationBit(singleByte):
                 return iReturn
@@ -80,8 +83,6 @@ class ASWBXMLByteQueue(Queue):
         currentByte = 0x00
         strReturn = bytearray()
         for i in range(0, length):
-            if ( self.qsize() == 0 ):
-                break
             currentByte = self.dequeueAndLog()
             strReturn.append(currentByte)
         return bytes(strReturn)

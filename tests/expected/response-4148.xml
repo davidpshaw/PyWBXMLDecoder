@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<Provision>
+    <Status>1</Status>
+    <Policies>
+        <Policy>
+            <PolicyType>MS-EAS-Provisioning-WBXML</PolicyType>
+            <Status>1</Status>
+            <PolicyKey>787138854</PolicyKey>
+        </Policy>
+    </Policies>
+</Provision>
