@@ -1,0 +1,30 @@
+<?xml version="1.0" ?>
+<Ping>
+    <HeartbeatInterval>120</HeartbeatInterval>
+    <Folders>
+        <Folder>
+            <Id>14</Id>
+            <Class>Email</Class>
+        </Folder>
+        <Folder>
+            <Id>4</Id>
+            <Class>Calendar</Class>
+        </Folder>
+        <Folder>
+            <Id>5</Id>
+            <Class>Calendar</Class>
+        </Folder>
+        <Folder>
+            <Id>6</Id>
+            <Class>Calendar</Class>
+        </Folder>
+        <Folder>
+            <Id>7</Id>
+            <Class>Contacts</Class>
+        </Folder>
+        <Folder>
+            <Id>8</Id>
+            <Class>Contacts</Class>
+        </Folder>
+    </Folders>
+</Ping>

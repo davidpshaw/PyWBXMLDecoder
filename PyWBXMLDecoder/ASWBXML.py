@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 '''
-@author: David Shaw, shawd@vmware.com
+@author: David Shaw (https://github.com/davidpshaw)
 
 Inspired by EAS Inspector for Fiddler
 https://easinspectorforfiddler.codeplex.com
@@ -49,7 +49,7 @@ class ASWBXML:
 		self.defaultCodePage = -1
 		
 		# Load up code pages
-		# Currently there are 25 code pages as per MS-ASWBXML
+		# Code pages 0-25 as per MS-ASWBXML
 		self.codePages = []
 
 		# region Code Page Initialization
@@ -919,16 +919,15 @@ class ASWBXML:
 			currentByte = wbXMLBytes.dequeueAndLog()
 			if ( currentByte == GlobalTokens.SWITCH_PAGE ):
 				newCodePage = wbXMLBytes.dequeueAndLog()
-				if (newCodePage >= 0 and newCodePage < 25):
+				if (newCodePage >= 0 and newCodePage < len(self.codePages)):
 					self.currentCodePage = newCodePage
 				else:
-					raise InvalidDataException("Unknown code page ID 0x{0:X} encountered in WBXML".format(currentByte))
+					raise InvalidDataException("Unknown code page ID 0x{0:X} encountered in WBXML".format(newCodePage))
 			elif  ( currentByte == GlobalTokens.END ):
-				if (currentNode != None and currentNode.parentNode != None):
+				if (currentNode is not None and currentNode.parentNode is not None):
 					currentNode = currentNode.parentNode
 				else:
 					raise InvalidDataException("END global token encountered out of sequence")
-					break
 			elif  ( currentByte == GlobalTokens.OPAQUE ):
 				CDATALength = wbXMLBytes.dequeueMultibyteInt()
 				newOpaqueNode = self.xmlDoc.createCDATASection(wbXMLBytes.dequeueBlob(CDATALength).hex())
@@ -950,7 +949,7 @@ class ASWBXML:
 
 				strTag = self.codePages[self.currentCodePage].getTag(token)
 				if (strTag == None):
-					strTag = "UNKNOWN_TAG_0x{0:02X}_0x{1:02X}".format(self.currentCodePage, token)
+					strTag = "UNKNOWN_TAG_{0:02X}".format(token)
 
 				newNode = self.xmlDoc.createElement(strTag)
 				# not sure if this should be set on every node or not
@@ -961,5 +960,11 @@ class ASWBXML:
 
 				if (hasContent):
 					currentNode = newNode
+
+		# Every element opened with content must have been closed by an END
+		# token. If not, the data was cut off between tokens; minidom would
+		# otherwise close the open elements silently and hide the truncation.
+		if (currentNode is not self.xmlDoc):
+			raise InvalidDataException("Unexpected end of WBXML data: <{0}> was never closed".format(currentNode.tagName))
 
 		logging.debug("Total bytes dequeued: %d" % wbXMLBytes.bytesDequeued)

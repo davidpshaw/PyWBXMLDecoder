@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 '''
-@author: David Shaw, shawd@vmware.com
+@author: David Shaw (https://github.com/davidpshaw)
 
 Inspired by EAS Inspector for Fiddler
 https://easinspectorforfiddler.codeplex.com
